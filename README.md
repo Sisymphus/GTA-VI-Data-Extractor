@@ -17,28 +17,24 @@ Made to feed save-game editors (outfit / weapon / vehicle catalogues with real n
 
 Only small JSON / text / `.zmt` files are packed (no models, textures or audio).
 
-## Use (Windows)
+## Use (Windows) - one exe
 
-1. Download the build from **Actions -> build-windows -> Artifacts -> GTA6-Catalog-Extractor-windows** (or build it yourself, see below).
-2. Install **Python 3**.
-3. *(Optional, for weapons / vehicles / wardrobe parts)* put `sixng.exe` ([SixNG](https://github.com/holdmysocks/SixNG), Windows x64 release) in the same folder.
-4. Run:
+1. Get **GTA6-Catalog-Extractor.exe** from **Actions -> build-windows -> Artifacts -> GTA6-Catalog-Extractor-windows** (see "Build" below). It already contains vicerpf and SixNG; no Python, no Rust, nothing else to put next to it.
+2. Double-click it. A window asks for the game folder (the one with `game_scarlett_master.exe`).
+3. Wait. A status line shows an estimated percent, elapsed time and estimated time left (estimates; they get better after the first run, which saves `timing.json`). The first run also builds a names list from your game (10-30+ minutes, once).
+4. Results appear next to the exe: `catalog_out.zip` (and the `catalog_out` folder). If something fails, `log.txt` and `report.txt` inside say why.
 
-   ```
-   EXTRACT.bat "D:\Path\To\GTA6"
-   ```
+Or from a command prompt: `GTA6-Catalog-Extractor.exe "D:\Path\To\GTA6"`.
 
-   The folder is the one that contains `game_scarlett_master.exe`. The first run builds a names list from your game once (about 8 minutes); later runs are faster.
-5. You get `catalog_out.zip` (and a `catalog_out` folder). If something fails, `log.txt` and `report.txt` inside tell why.
+Windows SmartScreen / antivirus may warn about an unsigned PyInstaller exe; the full source is in this repo.
 
-## Build it yourself
+## Build
 
-- **GitHub Actions:** push this repo, run the *build-windows* workflow, download the artifact.
-- **Locally:** install Rust (rustup.rs), then `cargo build --release -p vicerpf`. The binary is `target/release/vicerpf.exe`.
+Upload `GTA6-Catalog-Extractor-source.zip` (as is, do not unzip) to a GitHub repo together with `.github/workflows/build.yml`, then run the **build-windows** workflow. It builds vicerpf and SixNG on Windows and bundles everything into one exe. Locally: `cargo build --release -p vicerpf`, `cd sixng && cargo build --release -p sixng-cli --no-default-features`, then `pyinstaller --onefile` on `extract_all.py` with both exes via `--add-binary`.
 
 ## What was changed from upstream
 
-Only `src/main.rs` (new `catalog` command), plus the added `extract_all.py`, `EXTRACT.bat`, the workflow and docs. Details in [NOTICE-FORK.txt](NOTICE-FORK.txt). The original README is kept as [README-vicerpf-upstream.md](README-vicerpf-upstream.md).
+`src/main.rs` (new `catalog` command), plus the added `extract_all.py`, `EXTRACT.bat`, the workflow, docs and the bundled `sixng/` source. Details in [NOTICE-FORK.txt](NOTICE-FORK.txt). The original README is kept as [README-vicerpf-upstream.md](README-vicerpf-upstream.md).
 
 ## Status
 
@@ -47,7 +43,7 @@ Compiles (`cargo check`). The Python orchestration was tested only against stand
 ## Credits and licences
 
 - **vicerpf** by 0x000NULL: https://github.com/0x000NULL/vicerpf, MIT (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). This repo is a modified fork.
-- **SixNG** by holdmysocks: https://github.com/holdmysocks/SixNG, GPL-3.0. Used only as a separate external program if you place it next to the script; it is not included here.
+- **SixNG** by holdmysocks: https://github.com/holdmysocks/SixNG, GPL-3.0. Source is included in `sixng/` and bundled into the exe, so the combined exe is GPL-3.0.
 - Item-database knowledge from **Save Garage** by NotHGM (GPL-3.0): https://github.com/NotHGM/save-garage
 
 ---
