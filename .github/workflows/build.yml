@@ -9,6 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Unzip the source zip from the repo
         shell: pwsh
         run: |
@@ -25,19 +28,30 @@ jobs:
           }
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src_build
-      - name: Build vicerpf (Windows x64)
+          workspaces: |
+            src_build
+            src_build/sixng
+      - name: Build vicerpf
         working-directory: src_build
         run: cargo build --release -p vicerpf
-      - name: Package
+      - name: Build sixng
+        working-directory: src_build/sixng
+        run: cargo build --release -p sixng-cli --no-default-features
+      - name: Bundle everything into ONE exe
         shell: pwsh
         working-directory: src_build
         run: |
+          pip install pyinstaller
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/release/vicerpf.exe dist/
-          Copy-Item extract_all.py, README-EXTRACT.txt, NOTICE-FORK.txt, LICENSE* dist/ -ErrorAction SilentlyContinue
-          Set-Content dist/EXTRACT.bat -Encoding ascii -Value '@echo off','cd /d "%~dp0"','python extract_all.py "%~1"','pause'
+          pyinstaller --onefile --console --name GTA6-Catalog-Extractor `
+            --add-binary "target/release/vicerpf.exe;." `
+            --add-binary "sixng/target/release/sixng.exe;." `
+            --collect-all tkinter extract_all.py
+          Copy-Item dist/GTA6-Catalog-Extractor.exe out.exe
+          New-Item -ItemType Directory -Force release | Out-Null
+          Move-Item out.exe release/GTA6-Catalog-Extractor.exe
+          Copy-Item README-EXTRACT.txt, NOTICE-FORK.txt, LICENSE, sixng/LICENSE, sixng/THIRD_PARTY_NOTICES.md release/ -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: GTA6-Catalog-Extractor-windows
-          path: src_build/dist
+          path: src_build/release
