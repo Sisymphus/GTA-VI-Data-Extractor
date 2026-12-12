@@ -1,0 +1,25 @@
+name: build-windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build vicerpf (Windows x64)
+        run: cargo build --release -p vicerpf
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/vicerpf.exe dist/
+          Copy-Item extract_all.py, README-EXTRACT.txt, NOTICE-FORK.txt, LICENSE* dist/ -ErrorAction SilentlyContinue
+          Set-Content dist/EXTRACT.bat -Encoding ascii -Value '@echo off','cd /d "%~dp0"','python extract_all.py "%~1"','pause'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA6-Catalog-Extractor-windows
+          path: dist
