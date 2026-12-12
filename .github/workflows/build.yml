@@ -9,11 +9,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Unzip the source zip from the repo
+        shell: pwsh
+        run: |
+          $z = Get-ChildItem -Path . -Filter *.zip -File | Select-Object -First 1
+          if (-not $z) { throw "No .zip in the repo root. Upload GTA6-Catalog-Extractor-source.zip first." }
+          Write-Host "Using $($z.Name)"
+          Expand-Archive -Path $z.FullName -DestinationPath src_build -Force
+          if (-not (Test-Path src_build/Cargo.toml)) {
+            $d = Get-ChildItem src_build -Directory | Where-Object { Test-Path "$($_.FullName)/Cargo.toml" } | Select-Object -First 1
+            if (-not $d) { throw "Cargo.toml not found inside the zip" }
+            Move-Item $d.FullName src_build_real
+            Remove-Item src_build -Recurse -Force
+            Rename-Item src_build_real src_build
+          }
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src_build
       - name: Build vicerpf (Windows x64)
+        working-directory: src_build
         run: cargo build --release -p vicerpf
       - name: Package
         shell: pwsh
+        working-directory: src_build
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target/release/vicerpf.exe dist/
@@ -22,4 +40,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: GTA6-Catalog-Extractor-windows
-          path: dist
+          path: src_build/dist
