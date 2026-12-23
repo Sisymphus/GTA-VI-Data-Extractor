@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+permissions:
+  contents: write # to publish the release
 jobs:
   build:
     runs-on: windows-latest
@@ -55,3 +57,13 @@ jobs:
         with:
           name: GTA6-Catalog-Extractor-windows
           path: src_build/release
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path src_build/release/* -DestinationPath GTA6-Catalog-Extractor-windows.zip
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: GTA6-Catalog-Extractor-windows.zip
+          fail_on_unmatched_files: true

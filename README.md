@@ -19,7 +19,7 @@ Only small JSON / text / `.zmt` files are packed (no models, textures or audio).
 
 ## Use (Windows) - one exe
 
-1. Get **GTA6-Catalog-Extractor.exe** from **Actions -> build-windows -> Artifacts -> GTA6-Catalog-Extractor-windows** (see "Build" below). It already contains vicerpf and SixNG; no Python, no Rust, nothing else to put next to it.
+1. Get **GTA6-Catalog-Extractor.exe** from the newest zip on the **Releases** page (see "Build" below). It already contains vicerpf and SixNG; no Python, no Rust, nothing else to put next to it.
 2. Double-click it. A window asks for the game folder (the one with `game_scarlett_master.exe`).
 3. Wait. A status line shows an estimated percent, elapsed time and estimated time left (estimates; they get better after the first run, which saves `timing.json`). The first run also builds a names list from your game (10-30+ minutes, once).
 4. Results appear next to the exe: `catalog_out.zip` (and the `catalog_out` folder). If something fails, `log.txt` and `report.txt` inside say why.
